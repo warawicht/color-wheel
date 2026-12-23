@@ -1,0 +1,1714 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>วงล้อสีแบบโต้ตอบ (Color Wheel)</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --border: #e4e7ec;
+      --ink: #1a1d21;
+      --muted: #667085;
+      --brand: #2563eb;
+      --brand-ink: #ffffff;
+      --accent: #7c3aed;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.05);
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4);
+    }
+
+    header.app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-tab:hover { color: var(--ink); }
+    .mode-tab.active {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+    .mode-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .grid-main {
+        grid-template-columns: 420px 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+    }
+
+    .card-title {
+      margin: 0 0 var(--space-4);
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Wheel */
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .wheel-svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .wheel-segment {
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+      outline: none;
+    }
+
+    .wheel-segment:hover { opacity: 0.9; }
+    .wheel-segment:focus { outline: none; }
+
+    .wheel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { background: var(--bg); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .selected-box {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
+
+    .selected-swatch {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+
+    .selected-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .selected-meta strong {
+      display: block;
+      font-size: 0.96rem;
+    }
+
+    .selected-meta span {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .hex-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .copy-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-icon-btn:hover {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .copy-icon-btn.copied {
+      color: #15803d;
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .copy-icon-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Harmonies */
+    .harmony-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: var(--space-4);
+    }
+
+    .harmony-btn {
+      font: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .harmony-btn:hover { background: var(--bg); }
+    .harmony-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+    .harmony-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .harmony-desc {
+      margin: 0 0 var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.89rem;
+      color: var(--ink);
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+
+    .swatch-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .swatch-color {
+      height: 76px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .swatch-body {
+      padding: 10px 12px;
+    }
+
+    .swatch-body strong {
+      display: block;
+      font-size: 0.88rem;
+    }
+
+    .swatch-body span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .swatch-hex-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* 60-30-10 */
+    .ratio-section-title {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .ratio-bar {
+      display: flex;
+      height: 36px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      margin-bottom: var(--space-3);
+    }
+
+    .ratio-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .ratio-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-2);
+    }
+
+    .ratio-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg);
+    }
+
+    .ratio-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ratio-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+
+    .ratio-info {
+      min-width: 0;
+    }
+
+    .ratio-info strong {
+      display: block;
+      font-size: 0.83rem;
+      line-height: 1.25;
+    }
+
+    .ratio-info span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.3;
+    }
+
+    .ratio-formula {
+      font-family: var(--font) !important;
+      font-size: 0.74rem !important;
+      color: var(--muted);
+    }
+
+    /* Mixing & Value */
+    .value-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: var(--space-6);
+    }
+
+    .value-cell {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      text-align: center;
+      background: var(--surface);
+    }
+
+    .value-cell-color {
+      height: 48px;
+    }
+
+    .value-cell-label {
+      padding: 6px 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .value-cell-hex {
+      padding: 0 4px 6px;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .mixer-controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    @media (min-width: 600px) {
+      .mixer-controls {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field select,
+    .field input[type="range"] {
+      width: 100%;
+    }
+
+    .field select {
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .mix-steps-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .mix-steps-strip {
+      display: grid;
+      grid-template-columns: repeat(21, 1fr);
+      gap: 2px;
+      margin-bottom: var(--space-4);
+    }
+
+    .mix-step-btn {
+      height: 30px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s ease;
+    }
+
+    .mix-step-btn:hover { transform: scaleY(1.12); }
+    .mix-step-btn.active {
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+      z-index: 1;
+    }
+
+    .mix-result-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+    }
+
+    .mix-result-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .mix-result-swatch {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+
+    /* Guide Tab */
+    .guide-temp-box {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: var(--space-4);
+    }
+
+    .guide-temp-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .guide-temp-text strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .guide-temp-text p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .guide-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: var(--space-4);
+    }
+
+    .guide-tab-btn {
+      font: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .guide-tab-btn:hover { background: var(--bg); }
+    .guide-tab-btn.active {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+    }
+    .guide-tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .guide-block {
+      padding: var(--space-4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      margin-bottom: var(--space-3);
+    }
+
+    .guide-block h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .guide-block p {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .guide-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .guide-block-header h3 {
+      margin: 0;
+    }
+
+    .guide-harmony-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--brand);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 2px 10px;
+      margin-bottom: 10px;
+    }
+
+    .guide-random-btn {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .guide-random-btn:hover {
+      background: var(--border);
+    }
+
+    .guide-random-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .guide-harmony-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .guide-apply-btn {
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .guide-apply-btn:hover { background: var(--border); }
+
+    .guide-ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .guide-ratio-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+    }
+
+    .guide-ratio-swatch {
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      margin-bottom: 8px;
+    }
+
+    .guide-ratio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .guide-ratio-head strong {
+      font-size: 0.84rem;
+    }
+
+    .guide-ratio-hex-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .guide-ratio-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .guide-ratio-box > span {
+      display: block;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .guide-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .guide-list li + li { margin-top: 4px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="title-group">
+        <h1>วงล้อสีแบบโต้ตอบ (Color Wheel)</h1>
+        <p>สำรวจวงล้อสี RYB 12 เฉด สูตรจับคู่สี น้ำหนักสี (Tint/Tone/Shade) และกฎ 60-30-10</p>
+      </div>
+      <div class="mode-tabs" role="tablist" aria-label="โหมดการทำงาน">
+        <button class="mode-tab active" type="button" data-mode="harmony" role="tab" aria-selected="true">จับคู่สี (Harmonies)</button>
+        <button class="mode-tab" type="button" data-mode="mixing" role="tab" aria-selected="false">ผสมสี &amp; น้ำหนักสี</button>
+        <button class="mode-tab" type="button" data-mode="guide" role="tab" aria-selected="false">แนวทางการใช้สี</button>
+      </div>
+    </header>
+
+    <div class="grid-main">
+      <!-- Left: Interactive Color Wheel -->
+      <section class="card" aria-label="วงล้อสี RYB 12 เฉด">
+        <h2 class="card-title">คลิกเลือกสีบนวงล้อ</h2>
+        <div class="wheel-wrap">
+          <svg class="wheel-svg" viewBox="0 0 340 340" id="wheel-svg" role="img" aria-label="วงล้อสี RYB 12 เฉด">
+            <g id="wheel-segments"></g>
+            <g id="harmony-overlay" pointer-events="none"></g>
+            <circle cx="170" cy="170" r="38" fill="#ffffff" stroke="#e4e7ec" stroke-width="2"></circle>
+            <circle cx="170" cy="170" r="22" id="wheel-center-dot" fill="#E62E2D" stroke="rgba(0,0,0,0.1)" stroke-width="1"></circle>
+          </svg>
+
+          <div class="wheel-controls">
+            <button class="btn" type="button" id="rotate-left">← หมุนซ้าย (-30°)</button>
+            <button class="btn" type="button" id="rotate-right">หมุนขวา (+30°) →</button>
+          </div>
+
+          <div class="selected-box">
+            <div class="selected-swatch" id="selected-swatch"></div>
+            <div class="selected-meta">
+              <strong id="selected-name">แดง (Red)</strong>
+              <span id="selected-meta">แม่สี (Primary) • โทนร้อน (Warm)</span>
+            </div>
+            <div class="hex-chip">
+              <span id="selected-hex">#E62E2D</span>
+              <button class="copy-icon-btn" type="button" id="copy-selected-btn" title="คัดลอกรหัส HEX" aria-label="คัดลอกรหัส HEX"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Dynamic Panels -->
+      <section class="card">
+        <!-- Mode 1: Harmonies -->
+        <div id="panel-harmony">
+          <h2 class="card-title">สูตรจับคู่สี (Color Harmonies)</h2>
+          <div class="harmony-pills" role="group" aria-label="เลือกสูตรจับคู่สี">
+            <button class="harmony-btn active" type="button" data-harmony="complementary">Complementary</button>
+            <button class="harmony-btn" type="button" data-harmony="split">Split-Complementary</button>
+            <button class="harmony-btn" type="button" data-harmony="triadic">Triadic</button>
+            <button class="harmony-btn" type="button" data-harmony="tetradic">Tetradic</button>
+            <button class="harmony-btn" type="button" data-harmony="analogous">Analogous</button>
+            <button class="harmony-btn" type="button" data-harmony="monochromatic">Monochromatic</button>
+          </div>
+
+          <p class="harmony-desc" id="harmony-desc"></p>
+
+          <div class="palette-grid" id="palette-cards"></div>
+
+          <h3 class="ratio-section-title">ตัวอย่างการจัดสัดส่วนกฎ 60-30-10</h3>
+          <div class="ratio-bar" id="ratio-bar"></div>
+          <div class="ratio-details" id="ratio-details"></div>
+        </div>
+
+        <!-- Mode 2: Mixing & Value -->
+        <div id="panel-mixing" class="hidden">
+          <h2 class="card-title">ค่าน้ำหนักสี (Tint / Tone / Shade)</h2>
+          <div class="value-strip" id="value-strip"></div>
+
+          <h2 class="card-title">ทดลองผสมสี (Color Mixing)</h2>
+          <div class="mixer-controls">
+            <div class="field">
+              <label for="mix-target">ผสมสีที่เลือกเข้ากับ</label>
+              <select id="mix-target">
+                <option value="white">สีขาว (ได้สีอ่อนลง / Tint)</option>
+                <option value="gray">สีเทากลาง (ลดความสด / Tone)</option>
+                <option value="black">สีดำ (ได้สีเข้มขึ้น / Shade)</option>
+                <option value="complement">สีคู่ตรงข้าม (ได้โทนกลาง/หม่น)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mix-ratio">สัดส่วนสีที่นำมาผสม: <span id="mix-ratio-label">35%</span></label>
+              <input type="range" id="mix-ratio" min="0" max="100" step="5" value="35" />
+            </div>
+          </div>
+
+          <span class="mix-steps-label">คลิกเลือกสัดส่วนการผสม 0% – 100% (ทีละ 5%)</span>
+          <div class="mix-steps-strip" id="mix-steps-strip"></div>
+
+          <div class="mix-result-card">
+            <div class="mix-result-left">
+              <div class="mix-result-swatch" id="mix-result-swatch"></div>
+              <div>
+                <strong id="mix-result-hex" style="font-family: ui-monospace, monospace;"></strong>
+                <div id="mix-result-desc" style="font-size: 0.84rem; color: var(--muted);"></div>
+              </div>
+            </div>
+            <button class="copy-icon-btn" type="button" id="copy-mix-btn" title="คัดลอกรหัส HEX" aria-label="คัดลอกรหัส HEX"></button>
+          </div>
+        </div>
+
+        <!-- Mode 3: Color Usage Guide -->
+        <div id="panel-guide" class="hidden">
+          <div class="guide-temp-box" id="guide-temp-box">
+            <div class="guide-temp-dot" id="guide-temp-dot"></div>
+            <div class="guide-temp-text">
+              <strong id="guide-temp-title">คำแนะนำตามสีที่เลือกบนวงล้อ</strong>
+              <p id="guide-temp-desc"></p>
+            </div>
+          </div>
+
+          <h2 class="card-title">แนวทางการใช้สีสำหรับงานต่างๆ</h2>
+
+          <div class="guide-tabs" role="group" aria-label="เลือกประเภทงาน">
+            <button class="guide-tab-btn active" type="button" data-guide="ui">ออกแบบ UI / เว็บ</button>
+            <button class="guide-tab-btn" type="button" data-guide="slides">ทำสไลด์</button>
+            <button class="guide-tab-btn" type="button" data-guide="graphic">กราฟิก / โปสเตอร์</button>
+            <button class="guide-tab-btn" type="button" data-guide="interior">ตกแต่งภายใน</button>
+            <button class="guide-tab-btn" type="button" data-guide="fashion">แฟชั่น &amp; แฮนด์เมด</button>
+            <button class="guide-tab-btn" type="button" data-guide="painting">วาดภาพ / ระบายสี</button>
+          </div>
+
+          <div id="guide-content"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const WHEEL_COLORS = [
+      { name: 'แดง (Red)', type: 'แม่สี (Primary)', temp: 'Warm', hex: '#E62E2D' },
+      { name: 'ส้มแดง (Red-Orange)', type: 'สีขั้นที่ 3 (Tertiary)', temp: 'Warm', hex: '#F15A24' },
+      { name: 'ส้ม (Orange)', type: 'สีขั้นที่ 2 (Secondary)', temp: 'Warm', hex: '#F7931E' },
+      { name: 'เหลืองส้ม (Yellow-Orange)', type: 'สีขั้นที่ 3 (Tertiary)', temp: 'Warm', hex: '#FDB913' },
+      { name: 'เหลือง (Yellow)', type: 'แม่สี (Primary)', temp: 'Warm', hex: '#FFF200' },
+      { name: 'เขียวเหลือง (Yellow-Green)', type: 'สีขั้นที่ 3 (Tertiary)', temp: 'Cool', hex: '#8DC63F' },
+      { name: 'เขียว (Green)', type: 'สีขั้นที่ 2 (Secondary)', temp: 'Cool', hex: '#00A651' },
+      { name: 'เขียวน้ำเงิน (Blue-Green)', type: 'สีขั้นที่ 3 (Tertiary)', temp: 'Cool', hex: '#00A99D' },
+      { name: 'น้ำเงิน (Blue)', type: 'แม่สี (Primary)', temp: 'Cool', hex: '#0071BC' },
+      { name: 'ม่วงน้ำเงิน (Blue-Violet)', type: 'สีขั้นที่ 3 (Tertiary)', temp: 'Cool', hex: '#2E3192' },
+      { name: 'ม่วง (Violet)', type: 'สีขั้นที่ 2 (Secondary)', temp: 'Cool', hex: '#662D91' },
+      { name: 'ม่วงแดง (Red-Violet)', type: 'สีขั้นที่ 3 (Tertiary)', temp: 'Warm', hex: '#C1272D' }
+    ];
+
+    const HARMONY_INFO = {
+      complementary: {
+        label: 'Complementary (สีคู่ตรงข้าม)',
+        offsets: [0, 6],
+        desc: 'จับคู่สีที่อยู่ตรงข้ามกัน 180° บนวงล้อสี ให้ความตัดกัน (Contrast) สูงที่สุด เหมาะกับการดึงสายตาและเน้นจุดสำคัญ'
+      },
+      split: {
+        label: 'Split-Complementary (สีตรงข้ามเยื้องข้าง)',
+        offsets: [0, 5, 7],
+        desc: 'ใช้สีหลักคู่กับสีข้างเคียงทั้งสองฝั่งของสีคู่ตรงข้าม ให้ความตัดกันที่โดดเด่นแต่นุ่มนวลและใช้งานง่ายกว่าคู่ตรงข้ามโดยตรง'
+      },
+      triadic: {
+        label: 'Triadic (สามเส้าสมดุล)',
+        offsets: [0, 4, 8],
+        desc: 'เลือก 3 สีที่ห่างเท่ากันเป็นรูปสามเหลี่ยมด้านเท่าบนวงล้อสี ให้ความมีชีวิตชีวาและสมดุลสูง'
+      },
+      tetradic: {
+        label: 'Tetradic (สี่สีสี่เหลี่ยมผืนผ้า)',
+        offsets: [0, 2, 6, 8],
+        desc: 'ใช้สีคู่ตรงข้าม 2 คู่รวม 4 สี ให้ความหลากหลายและมิติสูง ควรกำหนด 1 สีเป็นสีหลักและลดความสดของสีอื่นลง'
+      },
+      analogous: {
+        label: 'Analogous (สีข้างเคียง)',
+        offsets: [11, 0, 1],
+        desc: 'เลือก 3 สีที่เรียงติดกันบนวงล้อสี ให้ความรู้สึกกลมกลืน สบายตา และเป็นธรรมชาติ'
+      },
+      monochromatic: {
+        label: 'Monochromatic (เฉดสีเดียว)',
+        offsets: [0],
+        desc: 'ใช้เฉดสีหลักเพียงสีเดียวแล้วปรับน้ำหนักด้วยขาว เทา ดำ (Tint, Tone, Shade) เพื่อความเรียบหรู เป็นเอกภาพ'
+      }
+    };
+
+    const GUIDE_DATA = {
+      ui: {
+        title: 'งานออกแบบ UI / เว็บไซต์และแอปพลิเคชัน',
+        goal: 'เน้นความสะอาดตา อ่านง่าย และนำสายตาผู้ใช้ไปยังปุ่ม Call-to-Action (CTA) ได้ทันที',
+        harmonies: [
+          { key: 'monochromatic', label: 'Monochromatic (สะอาด เรียบหรู)' },
+          { key: 'analogous', label: 'Analogous (นุ่มนวล เป็นมิตร)' },
+          { key: 'split', label: 'Split-Complementary (ปุ่ม CTA เด่น)' }
+        ],
+        ratio: {
+          p60: 'พื้นหลังหน้าเว็บ / พื้นที่ว่าง (Tint อ่อนหรือสีกลางสบายตา)',
+          p30: 'แถบเมนู การ์ดข้อมูล หรือกล่องหัวข้อ',
+          p10: 'ปุ่มหลัก (CTA), ลิงก์สำคัญ และจุดแจ้งเตือน'
+        },
+        tips: [
+          'หลีกเลี่ยงการใช้สีสดล้วน (Pure Hue) เป็นพื้นหลังหรือวางตัวอักษรบนสีคู่ตรงข้ามที่สดเท่ากัน เพราะจะอ่านยากและแสบตา',
+          'ใช้สีกลาง (Neutrals: ขาว ดำ เทา) ช่วยพักสายตาได้เสมอโดยไม่นับรวมในสูตรจับคู่สี',
+          'เช็กความต่างของความสว่าง (Contrast) ระหว่างสีตัวอักษรกับพื้นหลังให้ชัดเจน'
+        ]
+      },
+      slides: {
+        title: 'งานทำสไลด์นำเสนอ (Presentation / Slides)',
+        goal: 'ให้อ่านตัวอักษรชัดเจนแม้ฉายบนโปรเจกเตอร์หรือดูจากระยะไกล คุมโทนให้ดูน่าเชื่อถือและดึงสายตาไปที่ประเด็นสำคัญ',
+        harmonies: [
+          { key: 'monochromatic', label: 'Monochromatic (เรียบหรู เป็นทางการ)' },
+          { key: 'split', label: 'Split-Complementary (เน้นจุดสำคัญเด่นชัด)' },
+          { key: 'analogous', label: 'Analogous (ต่อเนื่อง สบายตา)' }
+        ],
+        ratio: {
+          p60: 'พื้นหลังสไลด์ (นิยมใช้ Tint อ่อนมากเพื่อให้ตัวหนังสืออ่านง่าย)',
+          p30: 'กล่องหัวข้อ กราฟ แผนภูมิ หรือแถบหัว/ท้ายสไลด์',
+          p10: 'ตัวเลขสำคัญ (KPI) คำสำคัญ หรือจุดไฮไลต์ที่ต้องการให้ผู้ฟังโฟกัส'
+        },
+        tips: [
+          'หลีกเลี่ยงพื้นหลังสีสดหรือสีเข้มจัดคู่กับตัวอักษรสีสด เพราะจะอ่านยากเมื่อฉายผ่านโปรเจกเตอร์',
+          'ใช้สีเน้น 10% เฉพาะจุดที่เป็นประเด็นหลักของสไลด์หน้านั้น ไม่ควรเน้นทุกบรรทัด',
+          'คุมชุดสีเดียวกันทั้งเด็คเพื่อให้สไลด์ดูเป็นระบบและเป็นมืออาชีพ'
+        ]
+      },
+      graphic: {
+        title: 'งานกราฟิก / โปสเตอร์ / โฆษณา',
+        goal: 'ดึงดูดสายตาในเสี้ยววินาทีแรก สร้างอารมณ์ที่ชัดเจน และสื่อสารลำดับความสำคัญของข้อความ',
+        harmonies: [
+          { key: 'complementary', label: 'Complementary (ตัดกันแรง สะดุดตา)' },
+          { key: 'triadic', label: 'Triadic (สนุก มีพลัง)' },
+          { key: 'tetradic', label: 'Tetradic (มิติเยอะ หลากหลาย)' }
+        ],
+        ratio: {
+          p60: 'พื้นหลังโปสเตอร์หรือโทนบรรยากาศหลัก',
+          p30: 'ภาพประกอบ รูปทรงเรขาคณิต หรือข้อความรอง',
+          p10: 'พาดหัวใหญ่ (Headline) หรือโปรโมชันสำคัญ'
+        },
+        tips: [
+          'หากใช้คู่สี Tetradic (4 สี) ควรเลือก 1 สีเป็นตัวหลัก และปรับความสด (Tone) ของอีก 3 สีลงไม่ให้แย่งซีนกัน',
+          'ใช้โทนสีร้อน (แดง–ส้ม–เหลือง) เพื่อกระตุ้นความตื่นเต้น และโทนสีเย็นเพื่อความน่าเชื่อถือ',
+          'เว้นพื้นที่ว่าง (Negative Space) ให้ภาพหายใจได้'
+        ]
+      },
+      interior: {
+        title: 'งานตกแต่งภายใน (Interior Design)',
+        goal: 'สร้างบรรยากาศที่อยู่สบายตาในระยะยาว ไม่ล้าสายตา และสะท้อนบุคลิกของห้อง',
+        harmonies: [
+          { key: 'analogous', label: 'Analogous (ผ่อนคลาย กลมกลืน)' },
+          { key: 'monochromatic', label: 'Monochromatic (โปร่ง สบายตา)' },
+          { key: 'split', label: 'Split-Complementary (มีลูกเล่นพอดี)' }
+        ],
+        ratio: {
+          p60: 'ผนัง พื้น และเพดาน (นิยมใช้ Tint หรือ Tone อ่อน/ตุ่น)',
+          p30: 'เฟอร์นิเจอร์ชิ้นใหญ่ ผ้าม่าน พรม',
+          p10: 'หมอนอิง งานศิลปะ แจกัน หรือโคมไฟ'
+        },
+        tips: [
+          'ไม่นิยมทาสีสดล้วนบนผนัง 60% ควรลดความสดเป็น Tint หรือ Tone เพื่อความสบายตา',
+          'ห้องนอนและห้องทำงานเหมาะกับโทนเย็นหรือสีอ่อน ส่วนห้องรับแขก/ห้องอาหารเพิ่มความอบอุ่นด้วยโทนร้อนได้',
+          'สัดส่วน 10% ปรับเปลี่ยนตามฤดูกาลได้ง่ายที่สุดโดยไม่ต้องทาสีใหม่'
+        ]
+      },
+      fashion: {
+        title: 'งานแฟชั่น เครื่องประดับ & งานแฮนด์เมด',
+        goal: 'จับคู่สีชุดและเครื่องประดับให้ดูมีรสนิยม ขับผิว และเข้ากับโอกาส',
+        harmonies: [
+          { key: 'analogous', label: 'Analogous (คุมโทน ละมุน)' },
+          { key: 'complementary', label: 'Complementary (แฟชั่นจัดจ้าน)' },
+          { key: 'triadic', label: 'Triadic (สดใส มีสไตล์)' }
+        ],
+        ratio: {
+          p60: 'ชิ้นหลัก เช่น เสื้อคลุม เดรส หรือกางเกง',
+          p30: 'เสื้อตัวใน กระโปรง หรือรองเท้า',
+          p10: 'กระเป๋า เข็มขัด ผ้าพันคอ หรือเครื่องประดับ'
+        },
+        tips: [
+          'สีกลางอย่างขาว ดำ ครีม เดนิม และเบจ ช่วยเชื่อมสีสดเข้าด้วยกันได้ง่าย',
+          'หากต้องการลุคเรียบหรู ให้ใช้ Monochromatic ต่างเนื้อผ้าและน้ำหนักสี',
+          'ใช้สีเน้น 10% ในชิ้นเล็กๆ เพื่อเพิ่มจุดดึงดูดโดยไม่ดูฉูดฉาดเกินไป'
+        ]
+      },
+      painting: {
+        title: 'งานวาดภาพ / ระบายสี (สีน้ำ สีอะคริลิก สีไม้)',
+        goal: 'สร้างมิติแสงเงา ความลึก และความมีชีวิตชีวาโดยไม่ใช้สีดำล้วนทื่อๆ',
+        harmonies: [
+          { key: 'complementary', label: 'Complementary (ผสมเงาธรรมชาติ)' },
+          { key: 'split', label: 'Split-Complementary (แสงเงาซับซ้อน)' },
+          { key: 'analogous', label: 'Analogous (ไล่บรรยากาศนุ่มนวล)' }
+        ],
+        ratio: {
+          p60: 'บรรยากาศฉากหลัง ท้องฟ้า หรือพื้นผิวใหญ่',
+          p30: 'วัตถุหลักและมวลเงาของภาพ',
+          p10: 'จุดไฮไลต์รับแสงหรือจุดโฟกัสของภาพ'
+        },
+        tips: [
+          'ผสมสีคู่ตรงข้ามเล็กน้อยแทนการใช้สีดำล้วนเพื่อสร้างเงาที่ดูมีมิติและเป็นธรรมชาติ',
+          'ใช้สีโทนอุ่นกับวัตถุระยะใกล้ และสีโทนเย็นหรือหม่นลงกับฉากหลังระยะไกล',
+          'ลองใช้หน้าผสมสี (Color Mixing) เพื่อดูสัดส่วนการผสม Tint, Tone และ Shade ก่อนลงสีจริง'
+        ]
+      }
+    };
+
+    const EXPERT_DOMAIN_PROFILES = {
+      ui: {
+        minAccentContrast: 3.0,
+        minSecondaryContrast: 1.65,
+        domMixes: [
+          { target: '#FFFFFF', weight: 0.88 },
+          { target: '#F8FAFC', weight: 0.86 },
+          { target: '#FFFFFF', weight: 0.92 }
+        ],
+        secBrightShade: 0.35,
+        secNormalTint: 0.25
+      },
+      slides: {
+        minAccentContrast: 3.2,
+        minSecondaryContrast: 1.75,
+        domMixes: [
+          { target: '#FFFFFF', weight: 0.90 },
+          { target: '#FFFFFF', weight: 0.86 },
+          { target: '#F8FAFC', weight: 0.88 }
+        ],
+        secBrightShade: 0.38,
+        secNormalTint: 0.22
+      },
+      graphic: {
+        minAccentContrast: 3.0,
+        minSecondaryContrast: 1.7,
+        domMixes: [
+          { target: '#FFFFFF', weight: 0.68 },
+          { target: '#FFFFFF', weight: 0.45 },
+          { target: '#111827', weight: 0.65 },
+          { target: '#FFFFFF', weight: 0.0 }
+        ],
+        secBrightShade: 0.3,
+        secNormalTint: 0.15
+      },
+      interior: {
+        minAccentContrast: 2.4,
+        minSecondaryContrast: 1.5,
+        domMixes: [
+          { target: '#F5F2EB', weight: 0.82 },
+          { target: '#FFFFFF', weight: 0.84 },
+          { target: '#D6D3CD', weight: 0.72 }
+        ],
+        secBrightShade: 0.35,
+        secNormalTint: 0.42
+      },
+      fashion: {
+        minAccentContrast: 2.5,
+        minSecondaryContrast: 1.55,
+        domMixes: [
+          { target: '#F4F4F5', weight: 0.76 },
+          { target: '#808080', weight: 0.48 },
+          { target: '#1F2937', weight: 0.58 }
+        ],
+        secBrightShade: 0.32,
+        secNormalTint: 0.30
+      },
+      painting: {
+        minAccentContrast: 2.4,
+        minSecondaryContrast: 1.5,
+        domMixes: [
+          { target: '#FAF6EE', weight: 0.78 },
+          { target: '#9CA3AF', weight: 0.45 },
+          { target: '#FFFFFF', weight: 0.65 }
+        ],
+        secBrightShade: 0.32,
+        secNormalTint: 0.28
+      }
+    };
+
+    // State
+    let selectedIndex = 0;
+    let currentMode = 'harmony';
+    let currentHarmony = 'complementary';
+    let currentGuide = 'ui';
+    let guideRandomColors = null;
+    let lastGuideHarmonyKey = '';
+
+    const COPY_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    const CHECK_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+    function initCopyButtons(root = document) {
+      root.querySelectorAll('.copy-icon-btn').forEach((btn) => {
+        if (!btn.innerHTML.trim()) btn.innerHTML = COPY_ICON_SVG;
+      });
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      return {
+        r: parseInt(clean.substring(0, 2), 16),
+        g: parseInt(clean.substring(2, 4), 16),
+        b: parseInt(clean.substring(4, 6), 16)
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0').toUpperCase();
+      return '#' + toHex(r) + toHex(g) + toHex(b);
+    }
+
+    function mixHex(hexA, hexB, ratioB) {
+      const a = hexToRgb(hexA);
+      const b = hexToRgb(hexB);
+      const t = Math.max(0, Math.min(1, ratioB));
+      return rgbToHex(
+        a.r * (1 - t) + b.r * t,
+        a.g * (1 - t) + b.g * t,
+        a.b * (1 - t) + b.b * t
+      );
+    }
+
+    function getRelativeLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const [rs, gs, bs] = [r, g, b].map((v) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+    }
+
+    function getContrastRatio(hex1, hex2) {
+      const l1 = getRelativeLuminance(hex1);
+      const l2 = getRelativeLuminance(hex2);
+      const lighter = Math.max(l1, l2);
+      const darker = Math.min(l1, l2);
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    function getContrastInk(hex) {
+      return getRelativeLuminance(hex) > 0.38 ? '#1A1D21' : '#FFFFFF';
+    }
+
+    function copyText(text, btn) {
+      const markCopied = () => {
+        if (!btn) return;
+        btn.innerHTML = CHECK_ICON_SVG;
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerHTML = COPY_ICON_SVG;
+          btn.classList.remove('copied');
+        }, 1200);
+      };
+
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          markCopied();
+        } catch (e) {}
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    // Build 12-segment SVG Wheel
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function renderWheel() {
+      const group = document.getElementById('wheel-segments');
+      group.innerHTML = '';
+      const cx = 170, cy = 170, rOuter = 152, rInner = 46;
+
+      WHEEL_COLORS.forEach((c, i) => {
+        const startAngle = i * 30 - 15;
+        const endAngle = i * 30 + 15;
+        const p1 = polarToCartesian(cx, cy, rOuter, startAngle);
+        const p2 = polarToCartesian(cx, cy, rOuter, endAngle);
+        const p3 = polarToCartesian(cx, cy, rInner, endAngle);
+        const p4 = polarToCartesian(cx, cy, rInner, startAngle);
+
+        const d = [
+          `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+          `A ${rOuter} ${rOuter} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+          `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+          `A ${rInner} ${rInner} 0 0 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+          'Z'
+        ].join(' ');
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', c.hex);
+        path.setAttribute('stroke', '#ffffff');
+        path.setAttribute('stroke-width', '2');
+        path.setAttribute('class', 'wheel-segment');
+        path.setAttribute('tabindex', '0');
+        path.setAttribute('aria-label', `${c.name} ${c.hex}`);
+        path.addEventListener('click', () => selectColor(i));
+        path.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectColor(i);
+          }
+        });
+        group.appendChild(path);
+      });
+    }
+
+    function renderHarmonyOverlay() {
+      const overlay = document.getElementById('harmony-overlay');
+      overlay.innerHTML = '';
+      const cx = 170, cy = 170, rDot = 104;
+      const offsets = HARMONY_INFO[currentHarmony].offsets;
+      const points = offsets.map((off) => {
+        const idx = (selectedIndex + off) % 12;
+        return polarToCartesian(cx, cy, rDot, idx * 30);
+      });
+
+      if (points.length >= 2) {
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', points.length === 2 ? 'line' : 'polygon');
+        if (points.length === 2) {
+          poly.setAttribute('x1', points[0].x);
+          poly.setAttribute('y1', points[0].y);
+          poly.setAttribute('x2', points[1].x);
+          poly.setAttribute('y2', points[1].y);
+        } else {
+          poly.setAttribute('points', points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+          poly.setAttribute('fill', 'rgba(255,255,255,0.14)');
+        }
+        poly.setAttribute('stroke', '#1A1D21');
+        poly.setAttribute('stroke-width', '2.2');
+        poly.setAttribute('stroke-dasharray', '4 3');
+        overlay.appendChild(poly);
+      }
+
+      points.forEach((p, idx) => {
+        const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        ring.setAttribute('cx', p.x);
+        ring.setAttribute('cy', p.y);
+        ring.setAttribute('r', idx === 0 ? '9' : '7');
+        ring.setAttribute('fill', '#ffffff');
+        ring.setAttribute('stroke', '#1A1D21');
+        ring.setAttribute('stroke-width', idx === 0 ? '3' : '2');
+        overlay.appendChild(ring);
+      });
+    }
+
+    function renderSelectedInfo() {
+      const c = WHEEL_COLORS[selectedIndex];
+      document.getElementById('wheel-center-dot').setAttribute('fill', c.hex);
+      document.getElementById('selected-swatch').style.background = c.hex;
+      document.getElementById('selected-name').textContent = c.name;
+      document.getElementById('selected-meta').textContent = `${c.type} • โทน${c.temp === 'Warm' ? 'ร้อน (Warm)' : 'เย็น (Cool)'}`;
+      document.getElementById('selected-hex').textContent = c.hex;
+
+      // Update Guide top temperature box
+      document.getElementById('guide-temp-dot').style.background = c.hex;
+      document.getElementById('guide-temp-title').textContent = `สีที่เลือกอยู่: ${c.name} (${c.hex})`;
+      document.getElementById('guide-temp-desc').textContent = c.temp === 'Warm'
+        ? 'เป็นสีโทนร้อน (Warm Color) ให้ความรู้สึกมีพลัง อบอุ่น ดึงดูดสายตาและขยับเข้ามาใกล้ เหมาะใช้เป็นสีเน้น 10% หรือสร้างความโดดเด่น'
+        : 'เป็นสีโทนเย็น (Cool Color) ให้ความรู้สึกสงบ น่าเชื่อถือ ผ่อนคลายและดูถอยออกไป เหมาะใช้เป็นพื้นหลัง 60% หรือสีรอง 30%';
+    }
+
+    function renderHarmonyPanel() {
+      const info = HARMONY_INFO[currentHarmony];
+      document.getElementById('harmony-desc').textContent = info.desc;
+
+      const base = WHEEL_COLORS[selectedIndex];
+      let palette = [];
+
+      if (currentHarmony === 'monochromatic') {
+        palette = [
+          { name: `${base.name} (Tint)`, type: 'ผสมขาว 60%', hex: mixHex(base.hex, '#FFFFFF', 0.6), formula: 'สีแท้ + ขาว 60%' },
+          { name: base.name, type: 'สีแท้ (Pure Hue)', hex: base.hex, formula: 'สีแท้ 100%' },
+          { name: `${base.name} (Shade)`, type: 'ผสมดำ 45%', hex: mixHex(base.hex, '#000000', 0.45), formula: 'สีแท้ + ดำ 45%' }
+        ];
+      } else {
+        palette = info.offsets.map((off, idx) => {
+          const item = WHEEL_COLORS[(selectedIndex + off) % 12];
+          return {
+            name: item.name,
+            type: idx === 0 ? `${item.type} (สีหลัก)` : item.type,
+            hex: item.hex,
+            formula: 'สีแท้ 100%'
+          };
+        });
+      }
+
+      const cardsEl = document.getElementById('palette-cards');
+      cardsEl.innerHTML = palette.map((p) => `
+        <div class="swatch-card">
+          <div class="swatch-color" style="background:${p.hex}"></div>
+          <div class="swatch-body">
+            <strong>${p.name}</strong>
+            <span>${p.type}</span>
+            <div class="swatch-hex-row">
+              <span>${p.hex}</span>
+              <button class="copy-icon-btn" type="button" data-copy="${p.hex}" title="คัดลอกรหัส HEX" aria-label="คัดลอก ${p.hex}"></button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 60-30-10 Preview
+      const domHex = currentHarmony === 'monochromatic' ? palette[0].hex : mixHex(palette[0].hex, '#FFFFFF', 0.82);
+      const domFormula = currentHarmony === 'monochromatic' ? 'สีแท้ + ขาว 60%' : 'สีแท้ + ขาว 82%';
+
+      const secSource = palette[1] ? palette[1].hex : palette[0].hex;
+      const secHex = currentHarmony === 'monochromatic' ? palette[1].hex : mixHex(secSource, '#FFFFFF', 0.25);
+      const secFormula = currentHarmony === 'monochromatic' ? 'สีแท้ 100%' : 'สีแท้ + ขาว 25%';
+
+      const accHex = palette[palette.length - 1].hex;
+      const accFormula = currentHarmony === 'monochromatic' ? 'สีแท้ + ดำ 45%' : 'สีแท้ 100%';
+
+      const roles = [
+        { pct: 60, label: '60% สีหลัก', hex: domHex, formula: domFormula },
+        { pct: 30, label: '30% สีรอง', hex: secHex, formula: secFormula },
+        { pct: 10, label: '10% สีเน้น', hex: accHex, formula: accFormula }
+      ];
+
+      document.getElementById('ratio-bar').innerHTML = roles.map((r) => `
+        <div class="ratio-seg" style="width:${r.pct}%; background:${r.hex}; color:${getContrastInk(r.hex)};">${r.pct}%</div>
+      `).join('');
+
+      document.getElementById('ratio-details').innerHTML = roles.map((r) => `
+        <div class="ratio-card">
+          <div class="ratio-card-left">
+            <div class="ratio-dot" style="background:${r.hex}"></div>
+            <div class="ratio-info">
+              <strong>${r.label}</strong>
+              <span>${r.hex}</span>
+              <span class="ratio-formula">${r.formula}</span>
+            </div>
+          </div>
+          <button class="copy-icon-btn" type="button" data-copy="${r.hex}" title="คัดลอกรหัส HEX" aria-label="คัดลอก ${r.hex}"></button>
+        </div>
+      `).join('');
+
+      initCopyButtons(document.getElementById('panel-harmony'));
+      document.querySelectorAll('#panel-harmony [data-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy, btn));
+      });
+    }
+
+    function renderMixingPanel() {
+      const base = WHEEL_COLORS[selectedIndex];
+      const steps = [
+        { label: 'Tint 75%', hex: mixHex(base.hex, '#FFFFFF', 0.75) },
+        { label: 'Tint 45%', hex: mixHex(base.hex, '#FFFFFF', 0.45) },
+        { label: 'Pure', hex: base.hex },
+        { label: 'Tone 35%', hex: mixHex(base.hex, '#808080', 0.35) },
+        { label: 'Tone 65%', hex: mixHex(base.hex, '#808080', 0.65) },
+        { label: 'Shade 35%', hex: mixHex(base.hex, '#000000', 0.35) },
+        { label: 'Shade 65%', hex: mixHex(base.hex, '#000000', 0.65) }
+      ];
+
+      document.getElementById('value-strip').innerHTML = steps.map((s) => `
+        <div class="value-cell">
+          <div class="value-cell-color" style="background:${s.hex}"></div>
+          <div class="value-cell-label">${s.label}</div>
+          <div class="value-cell-hex">${s.hex}</div>
+        </div>
+      `).join('');
+
+      updateMixerResult();
+    }
+
+    function updateMixerResult() {
+      const base = WHEEL_COLORS[selectedIndex];
+      const targetType = document.getElementById('mix-target').value;
+      const ratio = Number(document.getElementById('mix-ratio').value);
+      document.getElementById('mix-ratio-label').textContent = `${ratio}%`;
+
+      let targetHex = '#FFFFFF';
+      let targetLabel = 'สีขาว';
+      if (targetType === 'gray') {
+        targetHex = '#808080';
+        targetLabel = 'สีเทากลาง';
+      } else if (targetType === 'black') {
+        targetHex = '#000000';
+        targetLabel = 'สีดำ';
+      } else if (targetType === 'complement') {
+        const comp = WHEEL_COLORS[(selectedIndex + 6) % 12];
+        targetHex = comp.hex;
+        targetLabel = comp.name;
+      }
+
+      // Render 21-step (0% - 100%, step 5%) strip
+      const stripEl = document.getElementById('mix-steps-strip');
+      let stripHtml = '';
+      for (let p = 0; p <= 100; p += 5) {
+        const stepHex = mixHex(base.hex, targetHex, p / 100);
+        stripHtml += `<button class="mix-step-btn ${p === ratio ? 'active' : ''}" type="button" data-step="${p}" style="background:${stepHex}" title="${p}% (${stepHex})" aria-label="สัดส่วน ${p}%"></button>`;
+      }
+      stripEl.innerHTML = stripHtml;
+      stripEl.querySelectorAll('.mix-step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('mix-ratio').value = btn.dataset.step;
+          updateMixerResult();
+        });
+      });
+
+      const resultHex = mixHex(base.hex, targetHex, ratio / 100);
+      document.getElementById('mix-result-swatch').style.background = resultHex;
+      document.getElementById('mix-result-hex').textContent = resultHex;
+      document.getElementById('mix-result-desc').textContent = `${base.name} (${100 - ratio}%) + ${targetLabel} (${ratio}%)`;
+      document.getElementById('copy-mix-btn').dataset.copy = resultHex;
+    }
+
+    function buildGuide603010FromHarmony(harmonyKey, swapPartners, domVariantIdx) {
+      const base = WHEEL_COLORS[selectedIndex];
+      const profile = EXPERT_DOMAIN_PROFILES[currentGuide] || EXPERT_DOMAIN_PROFILES.ui;
+      const offsets = HARMONY_INFO[harmonyKey].offsets;
+
+      // 1. Primary 60% color: ALWAYS locked to the selected hue on the wheel,
+      //    adjusted by domain profile for appropriate lightness/neutrality
+      const domRule = profile.domMixes[domVariantIdx % profile.domMixes.length];
+      const domHex = domRule.weight === 0 ? base.hex : mixHex(base.hex, domRule.target, domRule.weight);
+      const domLum = getRelativeLuminance(domHex);
+      const isDarkBg = domLum < 0.22;
+
+      // 2. Determine secondary (30%) and accent (10%) base hues strictly from the harmony
+      //    Exclude offset 0 so analogous [11, 0, 1] yields [11, 1], never repeating base as partner
+      const partnerOffsets = offsets.filter((off) => off !== 0);
+      let secSource = base.hex;
+      let accSource = base.hex;
+
+      if (harmonyKey !== 'monochromatic' && partnerOffsets.length > 0) {
+        const partners = partnerOffsets.map((off) => WHEEL_COLORS[(selectedIndex + off) % 12].hex);
+        secSource = swapPartners && partners.length > 1 ? partners[partners.length - 1] : partners[0];
+        accSource = swapPartners && partners.length > 1 ? partners[0] : partners[partners.length - 1];
+      }
+
+      // 3. Secondary 30% guardrail: ensure clear Luminance Delta from 60% Primary
+      let secHex;
+      if (harmonyKey === 'monochromatic') {
+        secHex = isDarkBg
+          ? mixHex(base.hex, '#FFFFFF', 0.45)
+          : (getRelativeLuminance(base.hex) > 0.45 ? mixHex(base.hex, '#1F2937', 0.35) : mixHex(base.hex, '#FFFFFF', 0.3));
+      } else {
+        const secLum = getRelativeLuminance(secSource);
+        if (isDarkBg) {
+          secHex = secLum < 0.25 ? mixHex(secSource, '#FFFFFF', 0.35) : secSource;
+        } else {
+          secHex = secLum > 0.45
+            ? mixHex(secSource, '#1F2937', profile.secBrightShade)
+            : mixHex(secSource, '#FFFFFF', profile.secNormalTint);
+        }
+      }
+
+      if (getContrastRatio(domHex, secHex) < profile.minSecondaryContrast) {
+        secHex = isDarkBg
+          ? mixHex(secSource, '#FFFFFF', 0.55)
+          : mixHex(secSource, '#111827', 0.48);
+      }
+
+      // 4. Accent 10% guardrail: enforce WCAG-inspired Contrast Ratio against 60% Primary
+      let accHex = harmonyKey === 'monochromatic'
+        ? (isDarkBg ? mixHex(base.hex, '#FFFFFF', 0.78) : mixHex(base.hex, '#111827', 0.52))
+        : accSource;
+
+      const adjustSteps = [0.22, 0.38, 0.52, 0.68];
+      for (let i = 0; i < adjustSteps.length; i++) {
+        if (getContrastRatio(domHex, accHex) >= profile.minAccentContrast) break;
+        accHex = isDarkBg
+          ? mixHex(accSource, '#FFFFFF', adjustSteps[i])
+          : mixHex(accSource, '#111827', adjustSteps[i]);
+      }
+
+      return {
+        harmonyKey,
+        domHex,
+        secHex,
+        accHex
+      };
+    }
+
+    function randomizeGuide603010() {
+      const recommended = GUIDE_DATA[currentGuide].harmonies.map((h) => h.key);
+      const candidates = recommended.filter((k) => k !== lastGuideHarmonyKey);
+      const pickKey = candidates.length > 0
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : recommended[0];
+      lastGuideHarmonyKey = pickKey;
+
+      const swapPartners = Math.random() > 0.5;
+      const profile = EXPERT_DOMAIN_PROFILES[currentGuide] || EXPERT_DOMAIN_PROFILES.ui;
+      const domVariantIdx = Math.floor(Math.random() * profile.domMixes.length);
+      guideRandomColors = buildGuide603010FromHarmony(pickKey, swapPartners, domVariantIdx);
+      renderGuidePanel();
+    }
+
+    function renderGuidePanel() {
+      const g = GUIDE_DATA[currentGuide];
+      const content = document.getElementById('guide-content');
+
+      const activeCombo = guideRandomColors || buildGuide603010FromHarmony(g.harmonies[0].key, false, 0);
+      const domHex = activeCombo.domHex;
+      const secHex = activeCombo.secHex;
+      const accHex = activeCombo.accHex;
+      const activeHarmonyLabel = HARMONY_INFO[activeCombo.harmonyKey].label;
+
+      content.innerHTML = `
+        <div class="guide-block">
+          <h3>${g.title}</h3>
+          <p>${g.goal}</p>
+        </div>
+
+        <div class="guide-block">
+          <h3>สูตรจับคู่สีที่แนะนำ (คลิกเพื่อลองใช้บนวงล้อ)</h3>
+          <div class="guide-harmony-chips">
+            ${g.harmonies.map(h => `<button class="guide-apply-btn" type="button" data-apply-harmony="${h.key}">${h.label} →</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <div class="guide-block-header">
+            <h3>การแบ่งสัดส่วน 60-30-10</h3>
+            <button class="guide-random-btn" type="button" id="guide-random-btn">สุ่มสีรอง-สีเน้นตามสีหลัก</button>
+          </div>
+          <span class="guide-harmony-tag">อ้างอิงสูตร: ${activeHarmonyLabel}</span>
+          <div class="guide-ratio-grid">
+            <div class="guide-ratio-box">
+              <div class="guide-ratio-swatch" style="background:${domHex}"></div>
+              <div class="guide-ratio-head">
+                <strong>60% สีหลัก</strong>
+                <div class="guide-ratio-hex-wrap">
+                  <span class="guide-ratio-hex">${domHex}</span>
+                  <button class="copy-icon-btn" type="button" data-copy="${domHex}" title="คัดลอกรหัส HEX" aria-label="คัดลอก ${domHex}"></button>
+                </div>
+              </div>
+              <span>${g.ratio.p60}</span>
+            </div>
+            <div class="guide-ratio-box">
+              <div class="guide-ratio-swatch" style="background:${secHex}"></div>
+              <div class="guide-ratio-head">
+                <strong>30% สีรอง</strong>
+                <div class="guide-ratio-hex-wrap">
+                  <span class="guide-ratio-hex">${secHex}</span>
+                  <button class="copy-icon-btn" type="button" data-copy="${secHex}" title="คัดลอกรหัส HEX" aria-label="คัดลอก ${secHex}"></button>
+                </div>
+              </div>
+              <span>${g.ratio.p30}</span>
+            </div>
+            <div class="guide-ratio-box">
+              <div class="guide-ratio-swatch" style="background:${accHex}"></div>
+              <div class="guide-ratio-head">
+                <strong>10% สีเน้น</strong>
+                <div class="guide-ratio-hex-wrap">
+                  <span class="guide-ratio-hex">${accHex}</span>
+                  <button class="copy-icon-btn" type="button" data-copy="${accHex}" title="คัดลอกรหัส HEX" aria-label="คัดลอก ${accHex}"></button>
+                </div>
+              </div>
+              <span>${g.ratio.p10}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <h3>ข้อควรระวัง &amp; เคล็ดลับ</h3>
+          <ul class="guide-list">
+            ${g.tips.map(t => `<li>${t}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      initCopyButtons(content);
+      content.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy, btn));
+      });
+
+      document.getElementById('guide-random-btn').addEventListener('click', randomizeGuide603010);
+
+      content.querySelectorAll('[data-apply-harmony]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentHarmony = btn.dataset.applyHarmony;
+          guideRandomColors = null;
+          document.querySelectorAll('.harmony-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.harmony === currentHarmony);
+          });
+          renderHarmonyOverlay();
+          renderHarmonyPanel();
+          renderGuidePanel();
+          switchMode('harmony');
+        });
+      });
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-tab').forEach((t) => {
+        const active = t.dataset.mode === mode;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.getElementById('panel-harmony').classList.toggle('hidden', mode !== 'harmony');
+      document.getElementById('panel-mixing').classList.toggle('hidden', mode !== 'mixing');
+      document.getElementById('panel-guide').classList.toggle('hidden', mode !== 'guide');
+    }
+
+    function selectColor(idx) {
+      selectedIndex = ((idx % 12) + 12) % 12;
+      guideRandomColors = null;
+      renderSelectedInfo();
+      renderHarmonyOverlay();
+      renderHarmonyPanel();
+      renderMixingPanel();
+      renderGuidePanel();
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+    });
+
+    document.querySelectorAll('.guide-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentGuide = btn.dataset.guide;
+        guideRandomColors = null;
+        document.querySelectorAll('.guide-tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderGuidePanel();
+      });
+    });
+
+    document.querySelectorAll('.harmony-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentHarmony = btn.dataset.harmony;
+        guideRandomColors = null;
+        document.querySelectorAll('.harmony-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderHarmonyOverlay();
+        renderHarmonyPanel();
+        renderGuidePanel();
+      });
+    });
+
+    document.getElementById('rotate-left').addEventListener('click', () => selectColor(selectedIndex - 1));
+    document.getElementById('rotate-right').addEventListener('click', () => selectColor(selectedIndex + 1));
+
+    document.getElementById('copy-selected-btn').addEventListener('click', (e) => {
+      copyText(WHEEL_COLORS[selectedIndex].hex, e.currentTarget);
+    });
+
+    document.getElementById('copy-mix-btn').addEventListener('click', (e) => {
+      copyText(e.currentTarget.dataset.copy, e.currentTarget);
+    });
+
+    document.getElementById('mix-target').addEventListener('change', updateMixerResult);
+    document.getElementById('mix-ratio').addEventListener('input', updateMixerResult);
+
+    // Init
+    initCopyButtons(document);
+    renderWheel();
+    selectColor(0);
+  </script>
+</body>
+</html>

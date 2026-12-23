@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>วงล้อสีแบบโต้ตอบ (Color Wheel)</title>
+  <title>วงล้อสีแบบโต้ตอบ (Color Wheel Pro)</title>
   <style>
     :root {
       --bg: #f5f6f8;
@@ -35,7 +35,7 @@
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
       padding: var(--space-6) var(--space-4);
     }
@@ -103,7 +103,7 @@
       align-items: start;
     }
 
-    @media (min-width: 900px) {
+    @media (min-width: 920px) {
       .grid-main {
         grid-template-columns: 420px 1fr;
       }
@@ -162,9 +162,9 @@
 
     .btn {
       font: inherit;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -202,12 +202,12 @@
 
     .selected-meta strong {
       display: block;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
 
     .selected-meta span {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--muted);
     }
 
@@ -222,6 +222,65 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.82rem;
       font-weight: 600;
+    }
+
+    /* Custom Brand HEX */
+    .custom-hex-box {
+      width: 100%;
+      padding: var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    .custom-hex-box label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .custom-hex-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .custom-hex-picker {
+      width: 36px;
+      height: 34px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .custom-hex-input {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .custom-hex-input:focus {
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    .custom-hex-error {
+      font-size: 0.75rem;
+      color: #dc2626;
+      margin-top: 4px;
+      display: none;
     }
 
     .copy-icon-btn {
@@ -436,16 +495,8 @@
       background: var(--surface);
     }
 
-    .value-cell-color {
-      height: 48px;
-    }
-
-    .value-cell-label {
-      padding: 6px 4px;
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-
+    .value-cell-color { height: 48px; }
+    .value-cell-label { padding: 6px 4px; font-size: 0.72rem; font-weight: 600; }
     .value-cell-hex {
       padding: 0 4px 6px;
       font-size: 0.68rem;
@@ -565,16 +616,8 @@
       margin-top: 2px;
     }
 
-    .guide-temp-text strong {
-      display: block;
-      font-size: 0.9rem;
-    }
-
-    .guide-temp-text p {
-      margin: 2px 0 0;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+    .guide-temp-text strong { display: block; font-size: 0.9rem; }
+    .guide-temp-text p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
 
     .guide-tabs {
       display: flex;
@@ -612,17 +655,8 @@
       margin-bottom: var(--space-3);
     }
 
-    .guide-block h3 {
-      margin: 0 0 6px;
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .guide-block p {
-      margin: 0;
-      font-size: 0.87rem;
-      color: var(--muted);
-    }
+    .guide-block h3 { margin: 0 0 6px; font-size: 0.95rem; font-weight: 700; }
+    .guide-block p { margin: 0; font-size: 0.87rem; color: var(--muted); }
 
     .guide-block-header {
       display: flex;
@@ -633,9 +667,7 @@
       margin-bottom: 8px;
     }
 
-    .guide-block-header h3 {
-      margin: 0;
-    }
+    .guide-block-header h3 { margin: 0; }
 
     .guide-harmony-tag {
       display: inline-block;
@@ -659,17 +691,11 @@
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease;
     }
 
-    .guide-random-btn:hover {
-      background: var(--border);
-    }
-
-    .guide-random-btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
+    .guide-random-btn:hover { background: var(--border); }
+    .guide-random-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     .guide-harmony-chips {
       display: flex;
@@ -694,7 +720,7 @@
 
     .guide-ratio-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 10px;
     }
 
@@ -703,13 +729,37 @@
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .guide-ratio-swatch {
-      height: 36px;
+      height: 40px;
       border-radius: 6px;
       border: 1px solid rgba(0, 0, 0, 0.1);
-      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 4px 6px;
+    }
+
+    .slot-lock-btn {
+      font: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: rgba(255, 255, 255, 0.88);
+      color: #1a1d21;
+      cursor: pointer;
+    }
+
+    .slot-lock-btn.locked {
+      background: #1a1d21;
+      color: #ffffff;
+      border-color: #1a1d21;
     }
 
     .guide-ratio-head {
@@ -717,12 +767,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 4px;
     }
 
-    .guide-ratio-head strong {
-      font-size: 0.84rem;
-    }
+    .guide-ratio-head strong { font-size: 0.84rem; }
 
     .guide-ratio-hex-wrap {
       display: inline-flex;
@@ -736,10 +783,87 @@
       color: var(--muted);
     }
 
-    .guide-ratio-box > span {
-      display: block;
-      font-size: 0.79rem;
+    .wcag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      width: fit-content;
+    }
+
+    .wcag-pass { background: #ecfdf3; color: #027a48; border: 1px solid #a6f4c5; }
+    .wcag-warn { background: #fffaeb; color: #b54708; border: 1px solid #fedf89; }
+
+    .guide-ratio-desc {
+      font-size: 0.78rem;
       color: var(--muted);
+    }
+
+    /* Live Mockup + Colorblind Filter + Export */
+    .mockup-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cb-select {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .mockup-stage {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+      margin-bottom: 10px;
+    }
+
+    .mockup-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .export-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .export-btn:hover { background: var(--border); }
+    .export-btn.copied {
+      color: #15803d;
+      border-color: #86efac;
+      background: #f0fdf4;
     }
 
     .guide-list {
@@ -755,11 +879,26 @@
   </style>
 </head>
 <body>
+  <!-- SVG Colorblindness Simulation Filters (Brettel/Viénot standard matrices) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="cb-protanopia">
+        <feColorMatrix type="matrix" values="0.567,0.433,0,0,0  0.558,0.442,0,0,0  0,0.242,0.758,0,0  0,0,0,1,0" />
+      </filter>
+      <filter id="cb-deuteranopia">
+        <feColorMatrix type="matrix" values="0.625,0.375,0,0,0  0.700,0.300,0,0,0  0,0.300,0.700,0,0  0,0,0,1,0" />
+      </filter>
+      <filter id="cb-tritanopia">
+        <feColorMatrix type="matrix" values="0.950,0.050,0,0,0  0,0.433,0.567,0,0  0,0.475,0.525,0,0  0,0,0,1,0" />
+      </filter>
+    </defs>
+  </svg>
+
   <div class="container">
     <header class="app-header">
       <div class="title-group">
-        <h1>วงล้อสีแบบโต้ตอบ (Color Wheel)</h1>
-        <p>สำรวจวงล้อสี RYB 12 เฉด สูตรจับคู่สี น้ำหนักสี (Tint/Tone/Shade) และกฎ 60-30-10</p>
+        <h1>วงล้อสีแบบโต้ตอบ (Color Wheel Pro)</h1>
+        <p>สำรวจวงล้อสี RYB 12 เฉด สูตรจับคู่สี มาตรฐาน WCAG และจำลองงานออกแบบจริง 60-30-10</p>
       </div>
       <div class="mode-tabs" role="tablist" aria-label="โหมดการทำงาน">
         <button class="mode-tab active" type="button" data-mode="harmony" role="tab" aria-selected="true">จับคู่สี (Harmonies)</button>
@@ -795,6 +934,16 @@
               <span id="selected-hex">#E62E2D</span>
               <button class="copy-icon-btn" type="button" id="copy-selected-btn" title="คัดลอกรหัส HEX" aria-label="คัดลอกรหัส HEX"></button>
             </div>
+          </div>
+
+          <div class="custom-hex-box">
+            <label for="custom-hex-input">ใส่รหัสสีแบรนด์โดยตรง (Custom Brand HEX)</label>
+            <div class="custom-hex-row">
+              <input type="color" class="custom-hex-picker" id="custom-hex-picker" value="#E62E2D" aria-label="เลือกสี Custom" />
+              <input type="text" class="custom-hex-input" id="custom-hex-input" value="#E62E2D" maxlength="7" placeholder="#2563EB" />
+              <button class="btn" type="button" id="apply-custom-hex">ใช้สีนี้</button>
+            </div>
+            <div class="custom-hex-error" id="custom-hex-error">กรุณาระบุรหัส HEX 6 หลักให้ถูกต้อง เช่น #2563EB</div>
           </div>
         </div>
       </section>
@@ -1124,11 +1273,14 @@
 
     // State
     let selectedIndex = 0;
+    let customHex = null; // null = pure RYB wheel color, string = custom brand HEX
     let currentMode = 'harmony';
     let currentHarmony = 'complementary';
     let currentGuide = 'ui';
     let guideRandomColors = null;
     let lastGuideHarmonyKey = '';
+    let slotLocks = { dom: false, sec: false, acc: false };
+    let cbMode = 'none';
 
     const COPY_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
     const CHECK_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -1185,15 +1337,52 @@
       return getRelativeLuminance(hex) > 0.38 ? '#1A1D21' : '#FFFFFF';
     }
 
-    function copyText(text, btn) {
+    function getActiveBaseColor() {
+      const wheel = WHEEL_COLORS[selectedIndex];
+      if (!customHex) return wheel;
+      return {
+        name: `สีแบรนด์ (${customHex})`,
+        type: `อิงวงล้อ: ${wheel.name}`,
+        temp: wheel.temp,
+        hex: customHex
+      };
+    }
+
+    function findNearestWheelIndex(hex) {
+      const target = hexToRgb(hex);
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      WHEEL_COLORS.forEach((c, idx) => {
+        const ref = hexToRgb(c.hex);
+        const dist = Math.pow(target.r - ref.r, 2) + Math.pow(target.g - ref.g, 2) + Math.pow(target.b - ref.b, 2);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+      return bestIdx;
+    }
+
+    function copyText(text, btn, isTextBtn = false) {
       const markCopied = () => {
         if (!btn) return;
-        btn.innerHTML = CHECK_ICON_SVG;
-        btn.classList.add('copied');
-        setTimeout(() => {
-          btn.innerHTML = COPY_ICON_SVG;
-          btn.classList.remove('copied');
-        }, 1200);
+        if (isTextBtn) {
+          const orig = btn.dataset.origLabel || btn.textContent;
+          btn.dataset.origLabel = orig;
+          btn.textContent = '✓ คัดลอกแล้ว';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove('copied');
+          }, 1300);
+        } else {
+          btn.innerHTML = CHECK_ICON_SVG;
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.innerHTML = COPY_ICON_SVG;
+            btn.classList.remove('copied');
+          }, 1200);
+        }
       };
 
       const fallbackCopy = () => {
@@ -1304,14 +1493,15 @@
     }
 
     function renderSelectedInfo() {
-      const c = WHEEL_COLORS[selectedIndex];
+      const c = getActiveBaseColor();
       document.getElementById('wheel-center-dot').setAttribute('fill', c.hex);
       document.getElementById('selected-swatch').style.background = c.hex;
       document.getElementById('selected-name').textContent = c.name;
       document.getElementById('selected-meta').textContent = `${c.type} • โทน${c.temp === 'Warm' ? 'ร้อน (Warm)' : 'เย็น (Cool)'}`;
       document.getElementById('selected-hex').textContent = c.hex;
+      document.getElementById('custom-hex-picker').value = c.hex;
+      document.getElementById('custom-hex-input').value = c.hex;
 
-      // Update Guide top temperature box
       document.getElementById('guide-temp-dot').style.background = c.hex;
       document.getElementById('guide-temp-title').textContent = `สีที่เลือกอยู่: ${c.name} (${c.hex})`;
       document.getElementById('guide-temp-desc').textContent = c.temp === 'Warm'
@@ -1323,24 +1513,22 @@
       const info = HARMONY_INFO[currentHarmony];
       document.getElementById('harmony-desc').textContent = info.desc;
 
-      const base = WHEEL_COLORS[selectedIndex];
+      const base = getActiveBaseColor();
       let palette = [];
 
       if (currentHarmony === 'monochromatic') {
         palette = [
           { name: `${base.name} (Tint)`, type: 'ผสมขาว 60%', hex: mixHex(base.hex, '#FFFFFF', 0.6), formula: 'สีแท้ + ขาว 60%' },
-          { name: base.name, type: 'สีแท้ (Pure Hue)', hex: base.hex, formula: 'สีแท้ 100%' },
+          { name: base.name, type: 'สีหลัก (Base)', hex: base.hex, formula: 'สีหลัก 100%' },
           { name: `${base.name} (Shade)`, type: 'ผสมดำ 45%', hex: mixHex(base.hex, '#000000', 0.45), formula: 'สีแท้ + ดำ 45%' }
         ];
       } else {
         palette = info.offsets.map((off, idx) => {
+          if (idx === 0) {
+            return { name: base.name, type: `${base.type} (สีหลัก)`, hex: base.hex, formula: 'สีหลัก 100%' };
+          }
           const item = WHEEL_COLORS[(selectedIndex + off) % 12];
-          return {
-            name: item.name,
-            type: idx === 0 ? `${item.type} (สีหลัก)` : item.type,
-            hex: item.hex,
-            formula: 'สีแท้ 100%'
-          };
+          return { name: item.name, type: item.type, hex: item.hex, formula: 'สีแท้ 100%' };
         });
       }
 
@@ -1359,16 +1547,15 @@
         </div>
       `).join('');
 
-      // 60-30-10 Preview
       const domHex = currentHarmony === 'monochromatic' ? palette[0].hex : mixHex(palette[0].hex, '#FFFFFF', 0.82);
-      const domFormula = currentHarmony === 'monochromatic' ? 'สีแท้ + ขาว 60%' : 'สีแท้ + ขาว 82%';
+      const domFormula = currentHarmony === 'monochromatic' ? 'สีแท้ + ขาว 60%' : 'สีหลัก + ขาว 82%';
 
       const secSource = palette[1] ? palette[1].hex : palette[0].hex;
       const secHex = currentHarmony === 'monochromatic' ? palette[1].hex : mixHex(secSource, '#FFFFFF', 0.25);
-      const secFormula = currentHarmony === 'monochromatic' ? 'สีแท้ 100%' : 'สีแท้ + ขาว 25%';
+      const secFormula = currentHarmony === 'monochromatic' ? 'สีหลัก 100%' : 'สีรอง + ขาว 25%';
 
       const accHex = palette[palette.length - 1].hex;
-      const accFormula = currentHarmony === 'monochromatic' ? 'สีแท้ + ดำ 45%' : 'สีแท้ 100%';
+      const accFormula = currentHarmony === 'monochromatic' ? 'สีแท้ + ดำ 45%' : 'สีเน้น 100%';
 
       const roles = [
         { pct: 60, label: '60% สีหลัก', hex: domHex, formula: domFormula },
@@ -1401,7 +1588,7 @@
     }
 
     function renderMixingPanel() {
-      const base = WHEEL_COLORS[selectedIndex];
+      const base = getActiveBaseColor();
       const steps = [
         { label: 'Tint 75%', hex: mixHex(base.hex, '#FFFFFF', 0.75) },
         { label: 'Tint 45%', hex: mixHex(base.hex, '#FFFFFF', 0.45) },
@@ -1424,7 +1611,7 @@
     }
 
     function updateMixerResult() {
-      const base = WHEEL_COLORS[selectedIndex];
+      const base = getActiveBaseColor();
       const targetType = document.getElementById('mix-target').value;
       const ratio = Number(document.getElementById('mix-ratio').value);
       document.getElementById('mix-ratio-label').textContent = `${ratio}%`;
@@ -1443,7 +1630,6 @@
         targetLabel = comp.name;
       }
 
-      // Render 21-step (0% - 100%, step 5%) strip
       const stripEl = document.getElementById('mix-steps-strip');
       let stripHtml = '';
       for (let p = 0; p <= 100; p += 5) {
@@ -1466,19 +1652,18 @@
     }
 
     function buildGuide603010FromHarmony(harmonyKey, swapPartners, domVariantIdx) {
-      const base = WHEEL_COLORS[selectedIndex];
+      const base = getActiveBaseColor();
       const profile = EXPERT_DOMAIN_PROFILES[currentGuide] || EXPERT_DOMAIN_PROFILES.ui;
       const offsets = HARMONY_INFO[harmonyKey].offsets;
 
-      // 1. Primary 60% color: ALWAYS locked to the selected hue on the wheel,
-      //    adjusted by domain profile for appropriate lightness/neutrality
       const domRule = profile.domMixes[domVariantIdx % profile.domMixes.length];
-      const domHex = domRule.weight === 0 ? base.hex : mixHex(base.hex, domRule.target, domRule.weight);
+      let domHex = domRule.weight === 0 ? base.hex : mixHex(base.hex, domRule.target, domRule.weight);
+      if (slotLocks.dom && guideRandomColors) {
+        domHex = guideRandomColors.domHex;
+      }
       const domLum = getRelativeLuminance(domHex);
       const isDarkBg = domLum < 0.22;
 
-      // 2. Determine secondary (30%) and accent (10%) base hues strictly from the harmony
-      //    Exclude offset 0 so analogous [11, 0, 1] yields [11, 1], never repeating base as partner
       const partnerOffsets = offsets.filter((off) => off !== 0);
       let secSource = base.hex;
       let accSource = base.hex;
@@ -1489,9 +1674,10 @@
         accSource = swapPartners && partners.length > 1 ? partners[0] : partners[partners.length - 1];
       }
 
-      // 3. Secondary 30% guardrail: ensure clear Luminance Delta from 60% Primary
       let secHex;
-      if (harmonyKey === 'monochromatic') {
+      if (slotLocks.sec && guideRandomColors) {
+        secHex = guideRandomColors.secHex;
+      } else if (harmonyKey === 'monochromatic') {
         secHex = isDarkBg
           ? mixHex(base.hex, '#FFFFFF', 0.45)
           : (getRelativeLuminance(base.hex) > 0.45 ? mixHex(base.hex, '#1F2937', 0.35) : mixHex(base.hex, '#FFFFFF', 0.3));
@@ -1506,31 +1692,26 @@
         }
       }
 
-      if (getContrastRatio(domHex, secHex) < profile.minSecondaryContrast) {
-        secHex = isDarkBg
-          ? mixHex(secSource, '#FFFFFF', 0.55)
-          : mixHex(secSource, '#111827', 0.48);
+      if (!slotLocks.sec && getContrastRatio(domHex, secHex) < profile.minSecondaryContrast) {
+        secHex = isDarkBg ? mixHex(secSource, '#FFFFFF', 0.55) : mixHex(secSource, '#111827', 0.48);
       }
 
-      // 4. Accent 10% guardrail: enforce WCAG-inspired Contrast Ratio against 60% Primary
-      let accHex = harmonyKey === 'monochromatic'
-        ? (isDarkBg ? mixHex(base.hex, '#FFFFFF', 0.78) : mixHex(base.hex, '#111827', 0.52))
-        : accSource;
+      let accHex;
+      if (slotLocks.acc && guideRandomColors) {
+        accHex = guideRandomColors.accHex;
+      } else {
+        accHex = harmonyKey === 'monochromatic'
+          ? (isDarkBg ? mixHex(base.hex, '#FFFFFF', 0.78) : mixHex(base.hex, '#111827', 0.52))
+          : accSource;
 
-      const adjustSteps = [0.22, 0.38, 0.52, 0.68];
-      for (let i = 0; i < adjustSteps.length; i++) {
-        if (getContrastRatio(domHex, accHex) >= profile.minAccentContrast) break;
-        accHex = isDarkBg
-          ? mixHex(accSource, '#FFFFFF', adjustSteps[i])
-          : mixHex(accSource, '#111827', adjustSteps[i]);
+        const adjustSteps = [0.22, 0.38, 0.52, 0.68];
+        for (let i = 0; i < adjustSteps.length; i++) {
+          if (getContrastRatio(domHex, accHex) >= profile.minAccentContrast) break;
+          accHex = isDarkBg ? mixHex(accSource, '#FFFFFF', adjustSteps[i]) : mixHex(accSource, '#111827', adjustSteps[i]);
+        }
       }
 
-      return {
-        harmonyKey,
-        domHex,
-        secHex,
-        accHex
-      };
+      return { harmonyKey, domHex, secHex, accHex };
     }
 
     function randomizeGuide603010() {
@@ -1548,15 +1729,140 @@
       renderGuidePanel();
     }
 
+    function renderLiveMockupSvg(domain, domHex, secHex, accHex) {
+      const domInk = getContrastInk(domHex);
+      const secInk = getContrastInk(secHex);
+      const accInk = getContrastInk(accHex);
+      const filterAttr = cbMode !== 'none' ? `filter="url(#cb-${cbMode})"` : '';
+
+      if (domain === 'slides') {
+        return `
+          <svg class="mockup-svg" viewBox="0 0 480 240" ${filterAttr} role="img" aria-label="ตัวอย่างสไลด์ 16:9">
+            <rect width="480" height="240" fill="${domHex}" />
+            <rect x="0" y="0" width="480" height="44" fill="${secHex}" />
+            <text x="24" y="27" font-size="14" font-weight="700" fill="${secInk}" font-family="sans-serif">Q3 Business Strategy Overview</text>
+            <rect x="24" y="66" width="210" height="144" rx="10" fill="${secHex}" opacity="0.22" />
+            <rect x="24" y="66" width="210" height="6" rx="3" fill="${secHex}" />
+            <text x="38" y="96" font-size="12" font-weight="700" fill="${domInk}" font-family="sans-serif">Key Performance (KPI)</text>
+            <text x="38" y="138" font-size="32" font-weight="800" fill="${accHex}" font-family="sans-serif">+42.8%</text>
+            <text x="38" y="162" font-size="11" fill="${domInk}" opacity="0.8" font-family="sans-serif">ยอดเติบโตเทียบไตรมาสก่อน</text>
+            <rect x="38" y="178" width="96" height="20" rx="6" fill="${accHex}" />
+            <text x="86" y="192" font-size="10" font-weight="700" text-anchor="middle" fill="${accInk}" font-family="sans-serif">Highlight</text>
+            <rect x="256" y="66" width="200" height="144" rx="10" fill="${secHex}" opacity="0.16" />
+            <rect x="276" y="150" width="28" height="42" rx="4" fill="${secHex}" />
+            <rect x="318" y="124" width="28" height="68" rx="4" fill="${secHex}" />
+            <rect x="360" y="96" width="28" height="96" rx="4" fill="${accHex}" />
+            <rect x="402" y="112" width="28" height="80" rx="4" fill="${secHex}" />
+          </svg>
+        `;
+      }
+
+      if (domain === 'ui') {
+        return `
+          <svg class="mockup-svg" viewBox="0 0 480 240" ${filterAttr} role="img" aria-label="ตัวอย่างหน้าเว็บ UI">
+            <rect width="480" height="240" fill="${domHex}" />
+            <rect x="0" y="0" width="128" height="240" fill="${secHex}" />
+            <circle cx="28" cy="28" r="10" fill="${accHex}" />
+            <rect x="46" y="23" width="60" height="10" rx="4" fill="${secInk}" opacity="0.85" />
+            <rect x="18" y="60" width="92" height="12" rx="4" fill="${secInk}" opacity="0.35" />
+            <rect x="18" y="84" width="80" height="12" rx="4" fill="${secInk}" opacity="0.35" />
+            <rect x="18" y="108" width="86" height="12" rx="4" fill="${secInk}" opacity="0.35" />
+            <rect x="152" y="24" width="304" height="58" rx="10" fill="${secHex}" opacity="0.2" />
+            <text x="168" y="50" font-size="13" font-weight="700" fill="${domInk}" font-family="sans-serif">Dashboard Workspace</text>
+            <rect x="356" y="38" width="84" height="28" rx="7" fill="${accHex}" />
+            <text x="398" y="56" font-size="11" font-weight="700" text-anchor="middle" fill="${accInk}" font-family="sans-serif">+ New Task</text>
+            <rect x="152" y="98" width="144" height="114" rx="10" fill="${secHex}" opacity="0.25" />
+            <rect x="312" y="98" width="144" height="114" rx="10" fill="${secHex}" opacity="0.25" />
+            <circle cx="176" cy="126" r="12" fill="${accHex}" />
+            <rect x="168" y="152" width="110" height="10" rx="4" fill="${domInk}" opacity="0.65" />
+            <rect x="168" y="170" width="80" height="8" rx="4" fill="${domInk}" opacity="0.35" />
+            <rect x="328" y="120" width="110" height="12" rx="4" fill="${domInk}" opacity="0.65" />
+            <rect x="328" y="144" width="90" height="8" rx="4" fill="${domInk}" opacity="0.35" />
+          </svg>
+        `;
+      }
+
+      if (domain === 'graphic') {
+        return `
+          <svg class="mockup-svg" viewBox="0 0 480 240" ${filterAttr} role="img" aria-label="ตัวอย่างโปสเตอร์กราฟิก">
+            <rect width="480" height="240" fill="${domHex}" />
+            <circle cx="365" cy="120" r="88" fill="${secHex}" />
+            <polygon points="270,210 380,45 450,210" fill="${accHex}" opacity="0.92" />
+            <text x="32" y="88" font-size="28" font-weight="800" fill="${domInk}" font-family="sans-serif">DESIGN</text>
+            <text x="32" y="120" font-size="28" font-weight="800" fill="${accHex}" font-family="sans-serif">FESTIVAL</text>
+            <rect x="32" y="142" width="145" height="8" rx="4" fill="${domInk}" opacity="0.45" />
+            <rect x="32" y="160" width="110" height="8" rx="4" fill="${domInk}" opacity="0.3" />
+            <rect x="32" y="182" width="96" height="26" rx="13" fill="${accHex}" />
+            <text x="80" y="199" font-size="11" font-weight="700" text-anchor="middle" fill="${accInk}" font-family="sans-serif">GET TICKETS</text>
+          </svg>
+        `;
+      }
+
+      if (domain === 'interior') {
+        return `
+          <svg class="mockup-svg" viewBox="0 0 480 240" ${filterAttr} role="img" aria-label="ตัวอย่างห้องตกแต่งภายใน">
+            <rect width="480" height="186" fill="${domHex}" />
+            <rect x="0" y="186" width="480" height="54" fill="${secHex}" opacity="0.55" />
+            <rect x="180" y="28" width="120" height="72" rx="4" fill="#ffffff" stroke="${secHex}" stroke-width="5" />
+            <circle cx="240" cy="64" r="18" fill="${accHex}" />
+            <rect x="105" y="128" width="270" height="62" rx="12" fill="${secHex}" />
+            <rect x="122" y="114" width="236" height="26" rx="8" fill="${secHex}" />
+            <rect x="136" y="122" width="38" height="32" rx="6" fill="${accHex}" />
+            <rect x="306" y="122" width="38" height="32" rx="6" fill="${accHex}" />
+          </svg>
+        `;
+      }
+
+      if (domain === 'fashion') {
+        return `
+          <svg class="mockup-svg" viewBox="0 0 480 240" ${filterAttr} role="img" aria-label="ตัวอย่างชุดแฟชั่น 60-30-10">
+            <rect width="480" height="240" fill="#f8fafc" />
+            <rect x="44" y="24" width="144" height="192" rx="12" fill="${domHex}" stroke="rgba(0,0,0,0.08)" />
+            <text x="116" y="124" font-size="13" font-weight="700" text-anchor="middle" fill="${domInk}" font-family="sans-serif">60% ชิ้นหลัก</text>
+            <rect x="206" y="24" width="128" height="192" rx="12" fill="${secHex}" stroke="rgba(0,0,0,0.08)" />
+            <text x="270" y="124" font-size="13" font-weight="700" text-anchor="middle" fill="${secInk}" font-family="sans-serif">30% ชิ้นรอง</text>
+            <rect x="352" y="24" width="84" height="192" rx="12" fill="${accHex}" stroke="rgba(0,0,0,0.08)" />
+            <text x="394" y="124" font-size="12" font-weight="700" text-anchor="middle" fill="${accInk}" font-family="sans-serif">10% แอคเซสฯ</text>
+          </svg>
+        `;
+      }
+
+      // painting
+      return `
+        <svg class="mockup-svg" viewBox="0 0 480 240" ${filterAttr} role="img" aria-label="ตัวอย่างองค์ประกอบภาพวาด">
+          <rect width="480" height="240" fill="${domHex}" />
+          <path d="M0 160 Q120 110 240 155 T480 140 L480 240 L0 240 Z" fill="${secHex}" />
+          <circle cx="360" cy="72" r="34" fill="${accHex}" />
+          <circle cx="145" cy="148" r="24" fill="${accHex}" opacity="0.88" />
+        </svg>
+      `;
+    }
+
     function renderGuidePanel() {
       const g = GUIDE_DATA[currentGuide];
       const content = document.getElementById('guide-content');
 
       const activeCombo = guideRandomColors || buildGuide603010FromHarmony(g.harmonies[0].key, false, 0);
-      const domHex = activeCombo.domHex;
-      const secHex = activeCombo.secHex;
-      const accHex = activeCombo.accHex;
-      const activeHarmonyLabel = HARMONY_INFO[activeCombo.harmonyKey].label;
+      guideRandomColors = activeCombo;
+      const { domHex, secHex, accHex, harmonyKey } = activeCombo;
+      const activeHarmonyLabel = HARMONY_INFO[harmonyKey].label;
+
+      const secContrast = getContrastRatio(domHex, secHex);
+      const accContrast = getContrastRatio(domHex, accHex);
+      const domInk = getContrastInk(domHex);
+      const accLevel = accContrast >= 4.5 ? 'AA Pass' : (accContrast >= 3.0 ? 'AA Large' : 'Low');
+
+      const cssExportText = `:root {\n  --color-primary-60: ${domHex};\n  --color-secondary-30: ${secHex};\n  --color-accent-10: ${accHex};\n  --color-text-on-primary: ${domInk};\n}`;
+      const jsonExportText = JSON.stringify({
+        domain: currentGuide,
+        harmony: harmonyKey,
+        palette: {
+          primary60: domHex,
+          secondary30: secHex,
+          accent10: accHex,
+          textOnPrimary: domInk
+        }
+      }, null, 2);
 
       content.innerHTML = `
         <div class="guide-block">
@@ -1579,7 +1885,9 @@
           <span class="guide-harmony-tag">อ้างอิงสูตร: ${activeHarmonyLabel}</span>
           <div class="guide-ratio-grid">
             <div class="guide-ratio-box">
-              <div class="guide-ratio-swatch" style="background:${domHex}"></div>
+              <div class="guide-ratio-swatch" style="background:${domHex}">
+                <button class="slot-lock-btn ${slotLocks.dom ? 'locked' : ''}" type="button" data-lock="dom">${slotLocks.dom ? 'ล็อกแล้ว' : 'ล็อก'}</button>
+              </div>
               <div class="guide-ratio-head">
                 <strong>60% สีหลัก</strong>
                 <div class="guide-ratio-hex-wrap">
@@ -1587,10 +1895,14 @@
                   <button class="copy-icon-btn" type="button" data-copy="${domHex}" title="คัดลอกรหัส HEX" aria-label="คัดลอก ${domHex}"></button>
                 </div>
               </div>
-              <span>${g.ratio.p60}</span>
+              <span class="wcag-badge wcag-pass">ข้อความคู่พื้น: ${domInk}</span>
+              <span class="guide-ratio-desc">${g.ratio.p60}</span>
             </div>
+
             <div class="guide-ratio-box">
-              <div class="guide-ratio-swatch" style="background:${secHex}"></div>
+              <div class="guide-ratio-swatch" style="background:${secHex}">
+                <button class="slot-lock-btn ${slotLocks.sec ? 'locked' : ''}" type="button" data-lock="sec">${slotLocks.sec ? 'ล็อกแล้ว' : 'ล็อก'}</button>
+              </div>
               <div class="guide-ratio-head">
                 <strong>30% สีรอง</strong>
                 <div class="guide-ratio-hex-wrap">
@@ -1598,10 +1910,14 @@
                   <button class="copy-icon-btn" type="button" data-copy="${secHex}" title="คัดลอกรหัส HEX" aria-label="คัดลอก ${secHex}"></button>
                 </div>
               </div>
-              <span>${g.ratio.p30}</span>
+              <span class="wcag-badge ${secContrast >= 1.6 ? 'wcag-pass' : 'wcag-warn'}">ต่างจากพื้น 60%: ${secContrast.toFixed(1)}:1</span>
+              <span class="guide-ratio-desc">${g.ratio.p30}</span>
             </div>
+
             <div class="guide-ratio-box">
-              <div class="guide-ratio-swatch" style="background:${accHex}"></div>
+              <div class="guide-ratio-swatch" style="background:${accHex}">
+                <button class="slot-lock-btn ${slotLocks.acc ? 'locked' : ''}" type="button" data-lock="acc">${slotLocks.acc ? 'ล็อกแล้ว' : 'ล็อก'}</button>
+              </div>
               <div class="guide-ratio-head">
                 <strong>10% สีเน้น</strong>
                 <div class="guide-ratio-hex-wrap">
@@ -1609,8 +1925,28 @@
                   <button class="copy-icon-btn" type="button" data-copy="${accHex}" title="คัดลอกรหัส HEX" aria-label="คัดลอก ${accHex}"></button>
                 </div>
               </div>
-              <span>${g.ratio.p10}</span>
+              <span class="wcag-badge ${accContrast >= 3.0 ? 'wcag-pass' : 'wcag-warn'}">Contrast ${accContrast.toFixed(1)}:1 • ${accLevel}</span>
+              <span class="guide-ratio-desc">${g.ratio.p10}</span>
             </div>
+          </div>
+        </div>
+
+        <div class="guide-block">
+          <div class="mockup-toolbar">
+            <h3 style="margin:0;">ตัวอย่างชิ้นงานจริง (Live Mockup)</h3>
+            <select class="cb-select" id="cb-select" aria-label="จำลองการมองเห็นตาบอดสี">
+              <option value="none" ${cbMode === 'none' ? 'selected' : ''}>การมองเห็น: ปกติ</option>
+              <option value="protanopia" ${cbMode === 'protanopia' ? 'selected' : ''}>จำลอง: Protanopia (บอดสีแดง)</option>
+              <option value="deuteranopia" ${cbMode === 'deuteranopia' ? 'selected' : ''}>จำลอง: Deuteranopia (บอดสีเขียว)</option>
+              <option value="tritanopia" ${cbMode === 'tritanopia' ? 'selected' : ''}>จำลอง: Tritanopia (บอดสีน้ำเงิน)</option>
+            </select>
+          </div>
+          <div class="mockup-stage">
+            ${renderLiveMockupSvg(currentGuide, domHex, secHex, accHex)}
+          </div>
+          <div class="export-row">
+            <button class="export-btn" type="button" id="copy-css-btn">คัดลอก CSS Variables</button>
+            <button class="export-btn" type="button" id="copy-json-btn">คัดลอก JSON (Figma / Tailwind)</button>
           </div>
         </div>
 
@@ -1625,6 +1961,27 @@
       initCopyButtons(content);
       content.querySelectorAll('[data-copy]').forEach((btn) => {
         btn.addEventListener('click', () => copyText(btn.dataset.copy, btn));
+      });
+
+      content.querySelectorAll('[data-lock]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.lock;
+          slotLocks[k] = !slotLocks[k];
+          renderGuidePanel();
+        });
+      });
+
+      document.getElementById('cb-select').addEventListener('change', (e) => {
+        cbMode = e.target.value;
+        renderGuidePanel();
+      });
+
+      document.getElementById('copy-css-btn').addEventListener('click', (e) => {
+        copyText(cssExportText, e.currentTarget, true);
+      });
+
+      document.getElementById('copy-json-btn').addEventListener('click', (e) => {
+        copyText(jsonExportText, e.currentTarget, true);
       });
 
       document.getElementById('guide-random-btn').addEventListener('click', randomizeGuide603010);
@@ -1656,14 +2013,31 @@
       document.getElementById('panel-guide').classList.toggle('hidden', mode !== 'guide');
     }
 
-    function selectColor(idx) {
+    function selectColor(idx, keepCustom = false) {
       selectedIndex = ((idx % 12) + 12) % 12;
+      if (!keepCustom) {
+        customHex = null;
+        document.getElementById('custom-hex-error').style.display = 'none';
+      }
       guideRandomColors = null;
       renderSelectedInfo();
       renderHarmonyOverlay();
       renderHarmonyPanel();
       renderMixingPanel();
       renderGuidePanel();
+    }
+
+    function applyCustomHex(rawVal) {
+      let hex = rawVal.trim().toUpperCase();
+      if (!hex.startsWith('#')) hex = '#' + hex;
+      if (!/^#[0-9A-F]{6}$/.test(hex)) {
+        document.getElementById('custom-hex-error').style.display = 'block';
+        return;
+      }
+      document.getElementById('custom-hex-error').style.display = 'none';
+      customHex = hex;
+      const nearestIdx = findNearestWheelIndex(hex);
+      selectColor(nearestIdx, true);
     }
 
     // Event Listeners
@@ -1675,6 +2049,7 @@
       btn.addEventListener('click', () => {
         currentGuide = btn.dataset.guide;
         guideRandomColors = null;
+        slotLocks = { dom: false, sec: false, acc: false };
         document.querySelectorAll('.guide-tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
         renderGuidePanel();
       });
@@ -1695,11 +2070,23 @@
     document.getElementById('rotate-right').addEventListener('click', () => selectColor(selectedIndex + 1));
 
     document.getElementById('copy-selected-btn').addEventListener('click', (e) => {
-      copyText(WHEEL_COLORS[selectedIndex].hex, e.currentTarget);
+      copyText(getActiveBaseColor().hex, e.currentTarget);
     });
 
     document.getElementById('copy-mix-btn').addEventListener('click', (e) => {
       copyText(e.currentTarget.dataset.copy, e.currentTarget);
+    });
+
+    document.getElementById('custom-hex-picker').addEventListener('input', (e) => {
+      applyCustomHex(e.target.value);
+    });
+
+    document.getElementById('apply-custom-hex').addEventListener('click', () => {
+      applyCustomHex(document.getElementById('custom-hex-input').value);
+    });
+
+    document.getElementById('custom-hex-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') applyCustomHex(e.target.value);
     });
 
     document.getElementById('mix-target').addEventListener('change', updateMixerResult);
